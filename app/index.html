@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="EEW Sales">
+  <title>East End Windows — Sales App</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   EAST END WINDOWS — D2D SALES APP
+   All styles inline for easy portability.
+   ============================================================ */
+
+:root {
+  --green-dark:  #1a5c38;
+  --green-mid:   #2d8a5a;
+  --green-light: #e8f5ee;
+  --green-wa:    #25D366;
+  --amber:       #f59e0b;
+  --red:         #ef4444;
+  --blue:        #3b82f6;
+  --text-dark:   #111827;
+  --text-mid:    #374151;
+  --text-light:  #6b7280;
+  --white:       #ffffff;
+  --bg:          #f3f4f6;
+  --card-bg:     #ffffff;
+  --border:      #e5e7eb;
+  --radius:      12px;
+  --radius-lg:   18px;
+  --font:        'Inter', system-ui, -apple-system, sans-serif;
+  --tab-h:       68px;
+  --header-h:    56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font); color: var(--text-dark);
+  background: var(--bg); -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font-family: var(--font); cursor: pointer; border: none; outline: none; }
+
+/* ── APP SHELL ── */
+#app {
+  display: flex; flex-direction: column;
+  height: 100svh; max-width: 540px; margin: 0 auto;
+  position: relative; background: var(--bg);
+}
+
+/* ── HEADER ── */
+.app-header {
+  height: var(--header-h); background: var(--green-dark);
+  display: flex; align-items: center; padding: 0 16px;
+  flex-shrink: 0; position: sticky; top: 0; z-index: 10;
+}
+.app-header h1 {
+  color: white; font-size: 17px; font-weight: 700;
+}
+.app-header .header-right {
+  margin-left: auto; display: flex; align-items: center; gap: 10px;
+}
+.header-version {
+  font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 500;
+}
+
+/* ── TAB CONTENT ── */
+.tab-content {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(var(--tab-h) + 16px);
+}
+
+/* ── BOTTOM TAB BAR ── */
+.tab-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 540px;
+  height: var(--tab-h); background: var(--white);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: stretch;
+  z-index: 20;
+}
+.tab-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px;
+  background: none; border: none; cursor: pointer; padding: 8px 4px;
+  color: var(--text-light); transition: color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-btn.active { color: var(--green-dark); }
+.tab-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+.tab-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ── SHARED CARD ── */
+.card {
+  background: var(--card-bg); border-radius: var(--radius-lg);
+  padding: 20px; margin-bottom: 12px; border: 1px solid var(--border);
+}
+.card-title {
+  font-size: 13px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--green-mid); margin-bottom: 14px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 20px; border-radius: 50px;
+  font-size: 15px; font-weight: 600; font-family: var(--font);
+  cursor: pointer; transition: all .15s; border: 2px solid transparent;
+  line-height: 1;
+}
+.btn-green { background: var(--green-mid); color: white; }
+.btn-green:active { background: var(--green-dark); }
+.btn-outline { background: transparent; color: var(--green-dark); border-color: var(--green-dark); }
+.btn-outline:active { background: var(--green-light); }
+.btn-full { width: 100%; }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+.btn-danger { background: var(--red); color: white; }
+.btn-wa { background: var(--green-wa); color: white; }
+
+/* ════════════════════════════════════════
+   TAB: CALCULATOR
+════════════════════════════════════════ */
+.window-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.window-row:last-child { border-bottom: none; }
+.window-label { display: flex; flex-direction: column; gap: 2px; }
+.window-label span:first-child { font-size: 16px; font-weight: 600; }
+.window-label span:last-child  { font-size: 12px; color: var(--text-light); }
+.counter {
+  display: flex; align-items: center; gap: 0;
+  background: var(--bg); border-radius: 50px; overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+.counter button {
+  width: 40px; height: 40px; font-size: 20px; font-weight: 700;
+  background: none; color: var(--green-dark); border: none;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .1s;
+}
+.counter button:active { background: var(--green-light); }
+.counter-val {
+  min-width: 36px; text-align: center; font-size: 16px; font-weight: 700;
+}
+
+.quote-results {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+  margin-top: 4px;
+}
+.quote-pkg {
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 14px 10px; text-align: center;
+  transition: all .15s; cursor: pointer;
+}
+.quote-pkg.popular { border-color: var(--green-mid); background: var(--green-light); }
+.quote-pkg .pkg-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); margin-bottom: 4px; }
+.quote-pkg.popular .pkg-name { color: var(--green-dark); }
+.quote-pkg .pkg-price { font-size: 22px; font-weight: 800; color: var(--text-dark); line-height: 1; }
+.quote-pkg .pkg-desc { font-size: 10px; color: var(--text-light); margin-top: 4px; line-height: 1.4; }
+
+.present-btn {
+  margin-top: 12px; background: var(--green-dark); color: white;
+  font-size: 16px; font-weight: 700; padding: 14px;
+  border-radius: var(--radius); width: 100%; cursor: pointer;
+  border: none; transition: background .15s;
+}
+.present-btn:active { background: #0f3520; }
+
+.reset-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 8px;
+}
+.subtotal { font-size: 14px; color: var(--text-light); }
+.subtotal strong { color: var(--text-dark); }
+
+/* Fullscreen customer view */
+#customerView {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: var(--green-dark); color: white;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 32px 24px; text-align: center;
+}
+#customerView.open { display: flex; }
+#customerView h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+#customerView .cv-sub { font-size: 16px; opacity: .7; margin-bottom: 36px; }
+.cv-options { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 340px; }
+.cv-option {
+  background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-lg); padding: 20px;
+}
+.cv-option.cv-popular {
+  background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.5);
+}
+.cv-option-badge {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--amber); margin-bottom: 4px;
+}
+.cv-option-name { font-size: 18px; font-weight: 700; }
+.cv-option-desc { font-size: 13px; opacity: .7; margin: 4px 0 10px; }
+.cv-option-price { font-size: 32px; font-weight: 800; }
+.cv-close {
+  margin-top: 32px; background: rgba(255,255,255,0.15);
+  color: white; padding: 12px 28px; border-radius: 50px;
+  font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+}
+
+/* ════════════════════════════════════════
+   TAB: FAQ
+════════════════════════════════════════ */
+.search-box {
+  background: var(--card-bg); border: 1.5px solid var(--border);
+  border-radius: 50px; display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; margin-bottom: 12px;
+}
+.search-box input {
+  flex: 1; border: none; outline: none; font-size: 16px;
+  font-family: var(--font); background: transparent; color: var(--text-dark);
+}
+.search-box input::placeholder { color: var(--text-light); }
+
+.faq-item {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 8px; overflow: hidden;
+}
+.faq-q {
+  width: 100%; text-align: left; background: none; border: none;
+  padding: 16px; font-size: 15px; font-weight: 600; color: var(--text-dark);
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; font-family: var(--font);
+}
+.faq-q:active { background: var(--bg); }
+.faq-arrow { font-size: 18px; transition: transform .2s; flex-shrink: 0; color: var(--green-mid); }
+.faq-item.open .faq-arrow { transform: rotate(180deg); }
+.faq-a {
+  display: none; padding: 0 16px 16px;
+  font-size: 14px; line-height: 1.7; color: var(--text-mid);
+  border-top: 1px solid var(--border);
+}
+.faq-a p { padding-top: 14px; }
+.faq-a .tip {
+  margin-top: 10px; background: var(--green-light); border-radius: 8px;
+  padding: 10px 12px; font-size: 13px; color: var(--green-dark); font-weight: 500;
+}
+.faq-item.open .faq-a { display: block; }
+.faq-category {
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text-light); padding: 16px 4px 6px;
+}
+.faq-empty { text-align: center; padding: 40px; color: var(--text-light); font-size: 15px; }
+
+/* ════════════════════════════════════════
+   TAB: LOG A HOUSE
+════════════════════════════════════════ */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 13px; font-weight: 700;
+  color: var(--text-dark); margin-bottom: 6px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%; padding: 12px 14px;
+  border: 2px solid var(--border); border-radius: var(--radius);
+  font-size: 16px; font-family: var(--font); outline: none;
+  background: white; color: var(--text-dark); transition: border-color .2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--green-mid); }
+.form-group textarea { resize: none; line-height: 1.5; }
+
+.outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.outcome-btn {
+  padding: 12px; border-radius: var(--radius); border: 2px solid var(--border);
+  background: var(--card-bg); font-size: 13px; font-weight: 600;
+  font-family: var(--font); cursor: pointer; text-align: center;
+  transition: all .15s; color: var(--text-mid);
+}
+.outcome-btn.selected-no-answer  { background: #fffbeb; border-color: var(--amber); color: #92400e; }
+.outcome-btn.selected-not-int    { background: #fef2f2; border-color: var(--red); color: #991b1b; }
+.outcome-btn.selected-callback   { background: #eff6ff; border-color: var(--blue); color: #1d4ed8; }
+.outcome-btn.selected-booked     { background: var(--green-light); border-color: var(--green-mid); color: var(--green-dark); }
+
+.photo-row { display: flex; align-items: center; gap: 10px; }
+.photo-preview {
+  width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+  border: 2px solid var(--border); display: none;
+}
+.photo-preview.has-photo { display: block; }
+
+.log-success {
+  text-align: center; padding: 32px 16px; display: none;
+}
+.log-success .check { font-size: 56px; margin-bottom: 12px; }
+.log-success h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.log-success p { color: var(--text-light); font-size: 14px; margin-bottom: 20px; }
+
+/* Log history */
+.log-list { margin-top: 20px; }
+.log-entry {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 8px;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.log-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+}
+.log-dot-no-answer  { background: var(--amber); }
+.log-dot-not-int    { background: var(--red); }
+.log-dot-callback   { background: var(--blue); }
+.log-dot-booked     { background: var(--green-mid); }
+.log-entry-body { flex: 1; min-width: 0; }
+.log-entry-addr { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.log-entry-meta { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.log-entry-notes { font-size: 13px; color: var(--text-mid); margin-top: 4px; }
+.log-count { font-size: 12px; color: var(--text-light); font-weight: 600; margin-bottom: 8px; }
+.export-btn { font-size: 13px; float: right; }
+
+/* ════════════════════════════════════════
+   TAB: SCRIPTS
+════════════════════════════════════════ */
+.script-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px; margin-bottom: 14px;
+}
+.script-card h3 {
+  font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--green-dark);
+}
+.script-card .script-tag {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-light); margin-bottom: 12px; display: block;
+}
+.script-body {
+  background: var(--bg); border-radius: 10px; padding: 16px;
+  font-size: 14px; line-height: 1.75; color: var(--text-mid);
+  border-left: 3px solid var(--green-mid);
+}
+.script-body strong { color: var(--text-dark); }
+.script-tip {
+  margin-top: 12px; background: var(--green-light); border-radius: 8px;
+  padding: 10px 12px; font-size: 13px; color: var(--green-dark); font-weight: 500;
+}
+
+/* ════════════════════════════════════════
+   PANEL VISIBILITY
+════════════════════════════════════════ */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Scrollbar hide on mobile (keeps function) */
+.tab-content::-webkit-scrollbar { display: none; }
+.tab-content { -ms-overflow-style: none; scrollbar-width: none; }
+
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <h1>🪟 East End Windows</h1>
+    <div class="header-right">
+      <span class="header-version">Sales App</span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="tab-content" id="tabContent">
+
+    <!-- ════ CALCULATOR ════ -->
+    <div class="tab-panel active" id="panel-calc">
+
+      <div class="card">
+        <div class="card-title">Window Counter</div>
+
+        <div class="window-row">
+          <div class="window-label">
+            <span>🪟 Standard Window</span>
+            <!-- TODO: Update this price when you set your rates -->
+            <span id="price-standard">Each side: $8</span>
+          </div>
+          <div class="counter">
+            <button onclick="change('standard',-1)">−</button>
+            <span class="counter-val" id="cnt-standard">0</span>
+            <button onclick="change('standard',1)">+</button>
+          </div>
+        </div>
+
+        <div class="window-row">
+          <div class="window-label">
+            <span>🖼️ Large / Picture Window</span>
+            <span id="price-large">Each side: $14</span>
+          </div>
+          <div class="counter">
+            <button onclick="change('large',-1)">−</button>
+            <span class="counter-val" id="cnt-large">0</span>
+            <button onclick="change('large',1)">+</button>
+          </div>
+        </div>
+
+        <div class="window-row">
+          <div class="window-label">
+            <span>🪜 3rd Floor / Ladder</span>
+            <span id="price-ladder">Each side: $20</span>
+          </div>
+          <div class="counter">
+            <button onclick="change('ladder',-1)">−</button>
+            <span class="counter-val" id="cnt-ladder">0</span>
+            <button onclick="change('ladder',1)">+</button>
+          </div>
+        </div>
+
+        <div class="window-row">
+          <div class="window-label">
+            <span>🔲 Screen</span>
+            <span id="price-screen">Each: $4</span>
+          </div>
+          <div class="counter">
+            <button onclick="change('screen',-1)">−</button>
+            <span class="counter-val" id="cnt-screen">0</span>
+            <button onclick="change('screen',1)">+</button>
+          </div>
+        </div>
+
+        <div class="reset-row">
+          <span class="subtotal">Exterior base: <strong id="basePrice">$0</strong></span>
+          <button class="btn btn-sm btn-outline" onclick="resetCalc()">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Package Quotes</div>
+        <div class="quote-results">
+          <div class="quote-pkg" id="pkg-a">
+            <div class="pkg-name">A — Exterior</div>
+            <div class="pkg-price" id="price-a">$0</div>
+            <div class="pkg-desc">Outside only</div>
+          </div>
+          <div class="quote-pkg popular" id="pkg-b">
+            <div class="pkg-name">B — Full ⭐</div>
+            <div class="pkg-price" id="price-b">$0</div>
+            <div class="pkg-desc">In + out, tracks, screens</div>
+          </div>
+          <div class="quote-pkg" id="pkg-c">
+            <div class="pkg-name">C — Premium</div>
+            <div class="pkg-price" id="price-c">$0</div>
+            <div class="pkg-desc">Full + eaves</div>
+          </div>
+        </div>
+        <button class="present-btn" onclick="showCustomer()">
+          📱 Flip Screen — Show Customer
+        </button>
+        <p style="font-size:12px; color:var(--text-light); text-align:center; margin-top:8px;">
+          Tap above to show the customer a clean quote display
+        </p>
+      </div>
+
+      <!-- Eaves add-on note -->
+      <div class="card" style="background:var(--green-light); border-color:#bbf7d0;">
+        <div style="font-size:13px; color:var(--green-dark); line-height:1.65;">
+          <strong>🏠 Eaves upsell:</strong> If they go for Package B, mention we can clear and flush
+          the eavestroughs at the same visit for a small add-on. Easy yes for most customers.
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ FAQ ════ -->
+    <div class="tab-panel" id="panel-faq">
+
+      <div class="search-box">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-light);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" id="faqSearch" placeholder="Search questions…" oninput="filterFAQ()" autocomplete="off" autocorrect="off">
+      </div>
+
+      <div id="faqList"></div>
+
+    </div>
+
+    <!-- ════ LOG A HOUSE ════ -->
+    <div class="tab-panel" id="panel-log">
+
+      <div class="card" id="logFormCard">
+        <div class="card-title">Log This House</div>
+
+        <div class="form-group">
+          <label for="logAddress">Address *</label>
+          <input type="text" id="logAddress" placeholder="42 Queen St E" autocomplete="street-address">
+        </div>
+
+        <div class="form-group">
+          <label>Outcome *</label>
+          <div class="outcome-grid">
+            <button class="outcome-btn" data-outcome="no-answer" onclick="selectOutcome(this)">🔕 No Answer</button>
+            <button class="outcome-btn" data-outcome="not-int"   onclick="selectOutcome(this)">🚫 Not Interested</button>
+            <button class="outcome-btn" data-outcome="callback"  onclick="selectOutcome(this)">📞 Call Back</button>
+            <button class="outcome-btn" data-outcome="booked"    onclick="selectOutcome(this)">✅ Booked!</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="logNotes">Notes (optional)</label>
+          <textarea id="logNotes" rows="2" placeholder="Gate code, dog in yard, interested in eaves, best time to call…"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Photo (optional)</label>
+          <div class="photo-row">
+            <button class="btn btn-sm btn-outline" onclick="document.getElementById('photoInput').click()">📷 Take / Add Photo</button>
+            <img class="photo-preview" id="photoPreview" alt="">
+          </div>
+          <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="previewPhoto(this)">
+        </div>
+
+        <button class="btn btn-green btn-full" onclick="submitLog()" style="margin-top:4px;">
+          Log This House →
+        </button>
+      </div>
+
+      <!-- Success flash -->
+      <div class="log-success" id="logSuccess">
+        <div class="check">✅</div>
+        <h3>Logged!</h3>
+        <p id="logSuccessMsg">Address saved.</p>
+        <button class="btn btn-green" onclick="nextHouse()">Log Next House →</button>
+      </div>
+
+      <!-- History -->
+      <div class="log-list" id="logList"></div>
+
+    </div>
+
+    <!-- ════ SCRIPTS ════ -->
+    <div class="tab-panel" id="panel-scripts">
+
+      <div class="script-card">
+        <span class="script-tag">Opening Pitch</span>
+        <h3>The Door Opener</h3>
+        <div class="script-body">
+          "Hi there! Sorry to bother you this evening. My name is <strong>[Your Name]</strong> — I'm a student at <strong>[Your School]</strong> running a small window cleaning business with a few classmates this summer to help pay for tuition.<br><br>
+          We just finished up on <strong>[nearby street]</strong> and we're working through the neighbourhood. Can I take 30 seconds to show you what we offer?"
+        </div>
+        <div class="script-tip">
+          💡 Lead with the student angle right away. Parents especially love it. Keep it relaxed — you're a neighbour, not a salesperson.
+        </div>
+      </div>
+
+      <div class="script-card">
+        <span class="script-tag">Anchor Close</span>
+        <h3>The Neighbourhood Anchor</h3>
+        <div class="script-body">
+          "We just finished <strong>[Name]'s</strong> place at number <strong>[house number]</strong>. They were really happy with how it turned out — you can actually see the house from here.<br><br>
+          Since we've already got our extension poles set up right here on the sidewalk, we can take care of yours <strong>right now for 20% off</strong> — we'd just roll over from next door."
+        </div>
+        <div class="script-tip">
+          💡 Use this on the 5 houses left, 5 right, and 3 across the street after every job. It's your highest-converting pitch.
+        </div>
+      </div>
+
+      <div class="script-card">
+        <span class="script-tag">Objection: Price</span>
+        <h3>"It's too expensive."</h3>
+        <div class="script-body">
+          "I totally understand — it does feel like a spend up front. But think about it this way: a professional service charges <strong>$200–$300+</strong> and books you 3 weeks out.<br><br>
+          We can do it today, right now, for less — and honestly, we do really good work. A lot of our customers said the same thing, then hired us again in the fall."
+        </div>
+      </div>
+
+      <div class="script-card">
+        <span class="script-tag">Objection: Timing</span>
+        <h3>"I need to think about it / check with my spouse."</h3>
+        <div class="script-body">
+          "Of course, no pressure at all! Can I leave you a card? And just so I don't lose your spot — we're in this neighbourhood <strong>Thursday and Friday evenings</strong> and Saturday mornings.<br><br>
+          If you want to lock in that 20% neighbour discount, just text me by <strong>[day]</strong> and I'll hold a slot. What's the best number to reach you?"
+        </div>
+        <div class="script-tip">
+          💡 Get a number if at all possible — a callback is worth 10× a "maybe."
+        </div>
+      </div>
+
+      <div class="script-card">
+        <span class="script-tag">Objection: Trust</span>
+        <h3>"Are you insured? Can I see ID?"</h3>
+        <div class="script-body">
+          "Absolutely — great question. I have my student ID right here.<br><br>
+          <!-- TODO: Update with your actual insurance details once you have coverage -->
+          We carry <strong>[liability coverage details — fill this in]</strong>.<br><br>
+          And honestly, that's part of why we tell customers upfront — you're inviting us to your home and you should feel good about it. Happy to give you our number and our website too."
+        </div>
+      </div>
+
+      <div class="script-card">
+        <span class="script-tag">Close</span>
+        <h3>After They Say Yes</h3>
+        <div class="script-body">
+          "Amazing — thank you so much, you won't regret it!<br><br>
+          Let me just grab your name and the best number for you… <strong>[write it down / log it in the app]</strong>.<br><br>
+          We'll send you a quick text to confirm before we start. Payment is e-transfer or cash when we're done — whichever is easier for you."
+        </div>
+        <div class="script-tip">
+          💡 Log the address in the <strong>Log</strong> tab right now so the crew can find it.
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('calc', this)" aria-label="Calculator">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/>
+        <line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/>
+        <line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/>
+      </svg>
+      <span class="tab-label">Quote</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('faq', this)" aria-label="FAQ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span class="tab-label">FAQ</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('log', this)" aria-label="Log a house">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span class="tab-label">Log</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('scripts', this)" aria-label="Scripts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span class="tab-label">Scripts</span>
+    </button>
+  </nav>
+
+</div><!-- /#app -->
+
+<!-- ════ CUSTOMER VIEW (fullscreen overlay) ════ -->
+<div id="customerView">
+  <h2 id="cv-address">East End Windows</h2>
+  <p class="cv-sub">Your personalised quote — today only</p>
+  <div class="cv-options" id="cvOptions"></div>
+  <button class="cv-close" onclick="hideCustomer()">← Back to Calculator</button>
+</div>
+
+
+<script>
+"use strict";
+
+/* ══════════════════════════════════════════════
+   PRICING CONFIG — update these numbers to set your rates
+   ══════════════════════════════════════════════ */
+const PRICING = {
+  windows: {
+    standard: { label: 'Standard Window', price: 8  }, // TODO: set your exterior per-window price
+    large:    { label: 'Large / Picture',  price: 14 }, // TODO: set your exterior per-window price
+    ladder:   { label: '3rd Floor',        price: 20 }, // TODO: set your exterior per-window price
+    screen:   { label: 'Screen',           price: 4  }, // TODO: set your price per screen
+  },
+  packages: [
+    { id: 'a', label: 'Exterior',   mult: 1.00, desc: 'Outside glass + sills' },
+    { id: 'b', label: 'Full Clean', mult: 1.70, desc: 'Interior + exterior, tracks, screens', popular: true },
+    { id: 'c', label: 'Premium',    mult: 2.20, desc: 'Full clean + eavestroughs' },
+  ],
+  minJob: 80, // Minimum job price ($) — no quote shown below this
+};
+
+/* ══════════════════════════════════════════════
+   CALCULATOR STATE
+   ══════════════════════════════════════════════ */
+const counts = { standard: 0, large: 0, ladder: 0, screen: 0 };
+
+function change(type, delta) {
+  counts[type] = Math.max(0, counts[type] + delta);
+  document.getElementById('cnt-' + type).textContent = counts[type];
+  updateQuotes();
+}
+
+function resetCalc() {
+  Object.keys(counts).forEach(k => { counts[k] = 0; document.getElementById('cnt-' + k).textContent = '0'; });
+  updateQuotes();
+}
+
+function basePrice() {
+  return Object.entries(counts).reduce((sum, [key, qty]) => {
+    return sum + qty * PRICING.windows[key].price;
+  }, 0);
+}
+
+function updateQuotes() {
+  const base = basePrice();
+  document.getElementById('basePrice').textContent = '$' + base;
+  PRICING.packages.forEach(pkg => {
+    const raw = base * pkg.mult;
+    const price = raw < PRICING.minJob && base > 0 ? PRICING.minJob : raw;
+    const display = base === 0 ? '$—' : '$' + Math.round(price);
+    document.getElementById('price-' + pkg.id).textContent = display;
+  });
+  // Update labels with current price info
+  document.getElementById('price-standard').textContent = 'Each side: $' + PRICING.windows.standard.price;
+  document.getElementById('price-large').textContent = 'Each side: $' + PRICING.windows.large.price;
+  document.getElementById('price-ladder').textContent = 'Each side: $' + PRICING.windows.ladder.price;
+  document.getElementById('price-screen').textContent = 'Each: $' + PRICING.windows.screen.price;
+}
+
+function showCustomer() {
+  const base = basePrice();
+  if (base === 0) { alert('Add some windows first!'); return; }
+  const opts = document.getElementById('cvOptions');
+  opts.innerHTML = '';
+  PRICING.packages.forEach(pkg => {
+    const raw = base * pkg.mult;
+    const price = raw < PRICING.minJob ? PRICING.minJob : raw;
+    const d = document.createElement('div');
+    d.className = 'cv-option' + (pkg.popular ? ' cv-popular' : '');
+    d.innerHTML = (pkg.popular ? '<div class="cv-option-badge">⭐ Most Popular</div>' : '') +
+      '<div class="cv-option-name">Option ' + pkg.id.toUpperCase() + ' — ' + pkg.label + '</div>' +
+      '<div class="cv-option-desc">' + pkg.desc + '</div>' +
+      '<div class="cv-option-price">$' + Math.round(price) + '</div>';
+    opts.appendChild(d);
+  });
+  document.getElementById('customerView').classList.add('open');
+  // Keep screen awake hint (doesn't prevent lock but prevents dimming in some browsers)
+  document.getElementById('customerView').requestFullscreen?.().catch(() => {});
+}
+
+function hideCustomer() {
+  document.getElementById('customerView').classList.remove('open');
+  document.exitFullscreen?.().catch(() => {});
+}
+
+updateQuotes(); // init display
+
+/* ══════════════════════════════════════════════
+   FAQ DATA — edit questions & answers here
+   ══════════════════════════════════════════════ */
+const FAQ = [
+  {
+    cat: 'Pricing',
+    items: [
+      {
+        q: 'How much does it cost?',
+        a: 'We price by window count — give us a quick walk around your home and we\'ll quote on the spot. Most houses run between $80–$250 depending on size and which package you choose.',
+        tip: 'Open the Quote tab to calculate right now.'
+      },
+      {
+        q: 'Do you charge extra for second-floor windows?',
+        a: 'Second-floor windows accessed from the ground with extension poles are included in standard pricing. True third-floor/ladder work is a separate line item on the calculator — we\'re transparent about it upfront.',
+      },
+      {
+        q: 'Is there a minimum job size?',
+        a: 'Yes — our minimum visit is $' + PRICING.minJob + '. That covers a small condo or apartment with just a few windows, so it works for most homes.',
+      },
+      {
+        q: 'Can I pay by e-transfer?',
+        a: 'Yes! We accept Interac e-transfer or cash. We\'ll send you the e-transfer info when the job is complete. No deposits required.',
+      },
+    ]
+  },
+  {
+    cat: 'Service',
+    items: [
+      {
+        q: 'How long does a typical house take?',
+        a: 'An average 3-bedroom Toronto home takes about 1.5–3 hours with a 2-person crew. We\'ll give you a more accurate estimate once we know your window count.',
+      },
+      {
+        q: 'Do you go inside the home?',
+        a: 'Only if you choose the Full Deep Clean or Premium package, which includes interior glass. In that case, we wear shoe covers and handle interiors carefully. You\'re always welcome to be present.',
+      },
+      {
+        q: 'What days and times do you work?',
+        a: 'We work Thursday and Friday evenings (approx 5–8pm) and Saturday/Sunday mornings and afternoons. We work around your schedule — just let us know what works.',
+      },
+      {
+        q: 'Do you clean eavestroughs/gutters too?',
+        a: 'Yes! Eavestroughs are included in the Full Premium package, or can be added to any package for a small additional fee. We clear debris and flush them out so they drain properly.',
+      },
+    ]
+  },
+  {
+    cat: 'Technical',
+    items: [
+      {
+        q: 'What is pure-water technology?',
+        a: 'We use a water-fed pole system with filtered water purified to 0 TDS (total dissolved solids). Because there are no minerals or impurities, the water dries without leaving any spots or streaks — no squeegee needed.',
+        tip: '💡 Great selling point: no chemicals, no residue, safe for plants and pets near the home.'
+      },
+      {
+        q: 'Will my windows streak or smear?',
+        a: 'Not with our method. Pure-water technology leaves glass spotless as it dries. If a customer is worried, mention our 100% satisfaction guarantee — we come back if they\'re not happy.',
+      },
+      {
+        q: 'Can you do third-floor windows?',
+        a: 'Yes, we have extension poles and ladder equipment for up to three storeys. It\'s a bit of an add-on in price but very doable. Just tap the "3rd Floor" counter in the Quote tab.',
+      },
+      {
+        q: 'Are you insured?',
+        // TODO: Update with your actual insurance details once you have coverage
+        a: 'Yes — [update this with your insurance details once you have coverage]. Having this answered confidently is important for trust, so make sure founders fill this in.',
+      },
+    ]
+  },
+  {
+    cat: 'Neighbourhood',
+    items: [
+      {
+        q: 'Which areas do you cover?',
+        a: 'The Beaches, Leslieville, Riverside, East York, Leaside, The Kingsway, Bloor West Village, and High Park. If you\'re not sure, just ask — we\'re always expanding.',
+      },
+      {
+        q: 'Can I refer my neighbour?',
+        a: 'Absolutely — and we love it! Once we finish your house, ask if the customer would be willing to mention us to the 5 houses left and right. We offer a neighbour discount to anyone who books same-day.',
+      },
+    ]
+  },
+];
+
+function buildFAQ(filter = '') {
+  const list = document.getElementById('faqList');
+  const q = filter.toLowerCase();
+  let html = '';
+  let found = 0;
+
+  FAQ.forEach(section => {
+    const matching = section.items.filter(item =>
+      item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)
+    );
+    if (matching.length === 0) return;
+    found += matching.length;
+    if (!q) html += `<div class="faq-category">${section.cat}</div>`;
+    matching.forEach((item, i) => {
+      const id = 'faq-' + section.cat + i;
+      html += `
+        <div class="faq-item" id="${id}">
+          <button class="faq-q" onclick="toggleFAQ('${id}')">
+            ${item.q}
+            <span class="faq-arrow">⌃</span>
+          </button>
+          <div class="faq-a">
+            <p>${item.a}</p>
+            ${item.tip ? `<div class="tip">${item.tip}</div>` : ''}
+          </div>
+        </div>`;
+    });
+  });
+
+  if (found === 0) {
+    html = `<div class="faq-empty">No results for "<strong>${filter}</strong>"<br>Try a different word.</div>`;
+  }
+  list.innerHTML = html;
+}
+
+function filterFAQ() {
+  buildFAQ(document.getElementById('faqSearch').value);
+}
+
+function toggleFAQ(id) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(e => e.classList.remove('open'));
+  if (!isOpen) el.classList.add('open');
+}
+
+buildFAQ();
+
+/* ══════════════════════════════════════════════
+   LOG A HOUSE
+   ══════════════════════════════════════════════ */
+
+/*
+  WHERE LOGS GO:
+  Currently stored in localStorage (stays on this phone/device).
+  To send to Google Sheets, fill in the WEBHOOK_URL below:
+    1. Go to script.google.com and create a new project
+    2. Paste the Apps Script from setup-notes.md
+    3. Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone
+    4. Copy the web app URL and paste it below
+
+  TODO: Replace the empty string with your Apps Script URL
+*/
+const WEBHOOK_URL = ''; // e.g. 'https://script.google.com/macros/s/XXXXX/exec'
+
+let selectedOutcome = '';
+
+function selectOutcome(btn) {
+  document.querySelectorAll('.outcome-btn').forEach(b => b.className = 'outcome-btn');
+  selectedOutcome = btn.dataset.outcome;
+  const classMap = { 'no-answer': 'selected-no-answer', 'not-int': 'selected-not-int', 'callback': 'selected-callback', 'booked': 'selected-booked' };
+  btn.classList.add(classMap[selectedOutcome]);
+}
+
+function previewPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('photoPreview');
+    preview.src = e.target.result;
+    preview.classList.add('has-photo');
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitLog() {
+  const address = document.getElementById('logAddress').value.trim();
+  if (!address) { alert('Please enter an address.'); return; }
+  if (!selectedOutcome) { alert('Please select an outcome.'); return; }
+
+  const entry = {
+    ts: new Date().toISOString(),
+    address,
+    outcome: selectedOutcome,
+    notes: document.getElementById('logNotes').value.trim(),
+  };
+
+  // Save to localStorage
+  const logs = JSON.parse(localStorage.getItem('eew_logs') || '[]');
+  logs.unshift(entry);
+  localStorage.setItem('eew_logs', JSON.stringify(logs));
+
+  // Send to Google Sheets if webhook is configured
+  if (WEBHOOK_URL) {
+    fetch(WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors', // required for Apps Script
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry),
+    }).catch(() => {}); // silent fail — data is saved locally regardless
+  }
+
+  // Show success
+  document.getElementById('logFormCard').style.display = 'none';
+  const successEl = document.getElementById('logSuccess');
+  successEl.style.display = 'block';
+  const outcomeLabels = { 'no-answer': 'No Answer', 'not-int': 'Not Interested', 'callback': 'Callback', 'booked': '🎉 Booked!' };
+  document.getElementById('logSuccessMsg').textContent = address + ' — ' + outcomeLabels[selectedOutcome];
+
+  renderLogs();
+}
+
+function nextHouse() {
+  // Reset form
+  document.getElementById('logAddress').value = '';
+  document.getElementById('logNotes').value = '';
+  document.getElementById('logFormCard').style.display = 'block';
+  document.getElementById('logSuccess').style.display = 'none';
+  document.querySelectorAll('.outcome-btn').forEach(b => b.className = 'outcome-btn');
+  selectedOutcome = '';
+  const preview = document.getElementById('photoPreview');
+  preview.src = ''; preview.classList.remove('has-photo');
+  document.getElementById('photoInput').value = '';
+  document.getElementById('logAddress').focus();
+}
+
+function renderLogs() {
+  const logs = JSON.parse(localStorage.getItem('eew_logs') || '[]');
+  const container = document.getElementById('logList');
+  if (logs.length === 0) { container.innerHTML = ''; return; }
+
+  const dotClass = { 'no-answer': 'log-dot-no-answer', 'not-int': 'log-dot-not-int', 'callback': 'log-dot-callback', 'booked': 'log-dot-booked' };
+  const label = { 'no-answer': 'No Answer', 'not-int': 'Not Interested', 'callback': 'Callback', 'booked': 'Booked ✅' };
+
+  const bookCount = logs.filter(l => l.outcome === 'booked').length;
+  const callCount = logs.filter(l => l.outcome === 'callback').length;
+
+  let html = `
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div class="log-count">${logs.length} doors · ${bookCount} booked · ${callCount} callbacks</div>
+      <button class="btn btn-sm btn-outline export-btn" onclick="exportCSV()">Export CSV</button>
+    </div>`;
+
+  logs.slice(0, 50).forEach(e => {
+    const time = new Date(e.ts).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' });
+    const date = new Date(e.ts).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+    html += `
+      <div class="log-entry">
+        <div class="log-dot ${dotClass[e.outcome] || ''}"></div>
+        <div class="log-entry-body">
+          <div class="log-entry-addr">${e.address}</div>
+          <div class="log-entry-meta">${label[e.outcome] || e.outcome} &nbsp;·&nbsp; ${date} ${time}</div>
+          ${e.notes ? `<div class="log-entry-notes">${e.notes}</div>` : ''}
+        </div>
+      </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function exportCSV() {
+  const logs = JSON.parse(localStorage.getItem('eew_logs') || '[]');
+  if (!logs.length) { alert('No logs yet.'); return; }
+  const header = 'Date,Time,Address,Outcome,Notes';
+  const rows = logs.map(e => {
+    const d = new Date(e.ts);
+    const date = d.toLocaleDateString('en-CA');
+    const time = d.toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' });
+    const escape = s => '"' + (s || '').replace(/"/g, '""') + '"';
+    return [escape(date), escape(time), escape(e.address), escape(e.outcome), escape(e.notes)].join(',');
+  });
+  const csv = [header, ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'east-end-windows-leads-' + new Date().toLocaleDateString('en-CA') + '.csv';
+  a.click();
+}
+
+renderLogs(); // show existing logs on load
+
+/* ══════════════════════════════════════════════
+   TAB SWITCHING
+   ══════════════════════════════════════════════ */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('tabContent').scrollTop = 0;
+
+  // Clear FAQ search when leaving that tab
+  if (name !== 'faq') {
+    document.getElementById('faqSearch').value = '';
+    buildFAQ();
+  }
+}
+</script>
+</body>
+</html>
